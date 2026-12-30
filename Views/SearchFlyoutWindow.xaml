@@ -1,0 +1,188 @@
+<Window
+    x:Class="AuraBar.WinUI.Views.SearchFlyoutWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AuraBar.WinUI.Views.Controls"
+    xmlns:models="using:AuraBar.WinUI.Core.Models"
+    Title="Pesquisa Rápida — RRZC BAR">
+
+    <Grid x:Name="RootGrid" Background="Transparent" KeyDown="RootGrid_KeyDown">
+        <Border Margin="3" CornerRadius="18" Background="{ThemeResource AuraSurfaceBrush}" Padding="14">
+            <Grid RowSpacing="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Barra de Busca -->
+                <Grid Grid.Row="0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <FontIcon Glyph="&#xE721;" FontSize="16" VerticalAlignment="Center"
+                              Foreground="{ThemeResource AuraAccentBrush}"/>
+
+                    <TextBox x:Name="SearchBox"
+                             Grid.Column="1"
+                             PlaceholderText="Buscar apps, arquivos, imagens, músicas, vídeos, documentos, configurações..."
+                             TextChanged="SearchBox_TextChanged"
+                             KeyDown="SearchBox_KeyDown"
+                             BorderThickness="0"
+                             Background="#1EFFFFFF"
+                             CornerRadius="10"/>
+
+                    <Button Grid.Column="2" Width="30" Height="30" Padding="0" CornerRadius="8"
+                            Background="#22FFFFFF" BorderThickness="0" Click="CloseBtn_Click">
+                        <FontIcon Glyph="&#xE711;" FontSize="11"/>
+                    </Button>
+                </Grid>
+
+                <!-- Categorias da Pesquisa -->
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollMode="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              VerticalScrollMode="Disabled"
+                              Padding="0,0,0,2">
+                    <StackPanel x:Name="CategoryBar" Orientation="Horizontal" Spacing="6">
+                        <ToggleButton x:Name="CatAllBtn" Tag="All" IsChecked="True" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE71D;" FontSize="11.5"/>
+                                <TextBlock Text="Todos" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatAppsBtn" Tag="Apps" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xED35;" FontSize="11.5"/>
+                                <TextBlock Text="Apps" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatFilesBtn" Tag="Files" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="11.5"/>
+                                <TextBlock Text="Arquivos" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatImagesBtn" Tag="Images" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE91B;" FontSize="11.5"/>
+                                <TextBlock Text="Imagens" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatMusicBtn" Tag="Music" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE8D6;" FontSize="11.5"/>
+                                <TextBlock Text="Músicas" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatVideosBtn" Tag="Videos" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE714;" FontSize="11.5"/>
+                                <TextBlock Text="Vídeos" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatDocumentsBtn" Tag="Documents" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE8A5;" FontSize="11.5"/>
+                                <TextBlock Text="Documentos" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+
+                        <ToggleButton x:Name="CatSettingsBtn" Tag="Settings" Padding="10,5" CornerRadius="10"
+                                      BorderThickness="1" Click="CategoryBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon Glyph="&#xE713;" FontSize="11.5"/>
+                                <TextBlock Text="Configurações" FontSize="12"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Resultados -->
+                <Grid Grid.Row="2">
+                    <ListView x:Name="ResultsList"
+                              SelectionMode="Single"
+                              IsItemClickEnabled="True"
+                              ItemClick="ResultsList_ItemClick">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:SearchResultItem">
+                                <Grid Padding="6,6" ColumnSpacing="10" RightTapped="ResultItem_RightTapped" Tag="{x:Bind}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="32"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Width="30" Height="30" CornerRadius="8" Background="#26FFFFFF">
+                                        <FontIcon Glyph="{x:Bind IconGlyph}" FontSize="14"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Title}" FontSize="13.5" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{x:Bind Subtitle}" FontSize="11" Opacity="0.72"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+
+                                    <Border Grid.Column="2" CornerRadius="6" Background="#20FFFFFF"
+                                            Padding="7,2" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind CategoryBadge}" FontSize="10.5" Opacity="0.82"/>
+                                    </Border>
+
+                                    <Button Grid.Column="3"
+                                            Width="30" Height="30" Padding="0" CornerRadius="8"
+                                            Background="#24FFFFFF" BorderThickness="0"
+                                            VerticalAlignment="Center"
+                                            Visibility="{x:Bind PinButtonVisibility}"
+                                            ToolTipService.ToolTip="{x:Bind PinTooltip}"
+                                            Tag="{x:Bind}"
+                                            Click="PinToggleBtn_Click">
+                                        <FontIcon Glyph="{x:Bind PinGlyph}" FontSize="12"/>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <TextBlock x:Name="EmptyStateText"
+                               Text="Nenhum resultado encontrado nesta categoria."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Opacity="0.65"
+                               FontSize="12.5"
+                               Visibility="Collapsed"/>
+                </Grid>
+
+                <!-- Rodapé de dicas / feedback -->
+                <TextBlock x:Name="FooterHintText"
+                           Grid.Row="3"
+                           Text="Enter para abrir • Clique no alfinete para adicionar/remover app da barra • Botão direito para mais opções"
+                           FontSize="11"
+                           Foreground="{ThemeResource AuraMutedBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </Border>
+
+        <controls:NeonBorderControl x:Name="PopupNeon" CornerRadiusValue="18" BorderThicknessValue="1.6"/>
+    </Grid>
+</Window>

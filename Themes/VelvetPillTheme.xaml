@@ -1,0 +1,28 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Velvet Pill (Ametista): barra pílula roxo-crepúsculo profundo com brilho lavanda suave -->
+    <LinearGradientBrush x:Key="AuraSurfaceBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#EB24183D" Offset="0.0"/>
+        <GradientStop Color="#F0161028" Offset="0.5"/>
+        <GradientStop Color="#EB261942" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AuraSpecularSheenBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#2CFFFFFF" Offset="0.0"/>
+        <GradientStop Color="#0CC4B5FD" Offset="0.45"/>
+        <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="AuraForegroundBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="AuraMutedBrush" Color="#C4B5FD"/>
+    <SolidColorBrush x:Key="AuraCardBrush" Color="#26A78BFA"/>
+    <SolidColorBrush x:Key="AuraCardHoverBrush" Color="#40A78BFA"/>
+    <SolidColorBrush x:Key="AuraDividerBrush" Color="#3CC4B5FD"/>
+    <SolidColorBrush x:Key="AuraAccentBrush" Color="#C4B5FD"/>
+    <SolidColorBrush x:Key="AuraAccentSecondaryBrush" Color="#A855F7"/>
+    <SolidColorBrush x:Key="AuraDangerBrush" Color="#FB7185"/>
+    <SolidColorBrush x:Key="AuraSuccessBrush" Color="#4ADE80"/>
+</ResourceDictionary>
+

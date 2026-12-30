@@ -1,0 +1,132 @@
+<Window
+    x:Class="AuraBar.WinUI.Views.VoiceAssistantWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AuraBar.WinUI.Views.Controls"
+    Title="Voz Natural, Leitor de Ecrã &amp; Comandos — RRZC BAR">
+
+    <Grid x:Name="RootGrid" Background="Transparent">
+        <Border x:Name="SurfaceBorder"
+                Margin="3"
+                CornerRadius="20"
+                Background="{ThemeResource AuraSurfaceBrush}"
+                Padding="16">
+            <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Cabeçalho -->
+                <Grid Grid.Row="0">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE720;" FontSize="17" Foreground="{ThemeResource AuraAccentBrush}"/>
+                        <StackPanel Spacing="0">
+                            <TextBlock Text="Voz, Leitor de Ecrã &amp; Comandos" FontSize="15.5" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="VoiceStatusText"
+                                       Text="Fale para conversar com a IA, abrir/fechar apps ou ler o ecrã"
+                                       FontSize="11"
+                                       Opacity="0.74"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                        <Button x:Name="PauseVoiceBtn" Width="30" Height="30" Padding="0" CornerRadius="9"
+                                Background="#22FFFFFF" BorderThickness="0"
+                                ToolTipService.ToolTip="Pausar / Retomar Voz Natural"
+                                Click="PauseVoiceBtn_Click">
+                            <FontIcon Glyph="&#xE769;" FontSize="11.5"/>
+                        </Button>
+                        <Button x:Name="StopVoiceBtn" Width="30" Height="30" Padding="0" CornerRadius="9"
+                                Background="#28FB7185" BorderThickness="0"
+                                ToolTipService.ToolTip="Parar Leitura de Voz"
+                                Click="StopVoiceBtn_Click">
+                            <FontIcon Glyph="&#xE71A;" FontSize="11.5"/>
+                        </Button>
+                        <Button Width="30" Height="30" Padding="0" CornerRadius="9"
+                                Background="#22FFFFFF" BorderThickness="0"
+                                ToolTipService.ToolTip="Fechar"
+                                Click="CloseBtn_Click">
+                            <FontIcon Glyph="&#xE711;" FontSize="11"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Botão principal de Microfone + Ações de Ecrã (OCR) -->
+                <Grid Grid.Row="1" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="ListenBtn"
+                            Grid.Column="0"
+                            Height="44"
+                            Padding="16,0"
+                            CornerRadius="14"
+                            Style="{ThemeResource AccentButtonStyle}"
+                            Click="ListenBtn_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon x:Name="ListenIcon" Glyph="&#xE720;" FontSize="16"/>
+                            <TextBlock x:Name="ListenBtnText" Text="Ouvir Voz" FontWeight="SemiBold" FontSize="13"/>
+                        </StackPanel>
+                    </Button>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="🔊 Ler Ecrã" CornerRadius="10" Padding="10,7" FontSize="12"
+                                ToolTipService.ToolTip="Ler todo o texto visível na tela com voz natural"
+                                Click="ReadScreenBtn_Click"/>
+                        <Button Content="✂️ Selecionar" CornerRadius="10" Padding="10,7" FontSize="12"
+                                ToolTipService.ToolTip="Selecionar área da tela para Ler, Pesquisar ou Adivinhar"
+                                Click="SelectScreenBtn_Click"/>
+                        <Button Content="✨ Adivinhar" CornerRadius="10" Padding="10,7" FontSize="12"
+                                Background="#38A855F7"
+                                ToolTipService.ToolTip="Selecionar área da tela para a IA adivinhar e explicar"
+                                Click="SelectGuessBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Dicas rápidas de comandos de voz -->
+                <Border Grid.Row="2" CornerRadius="10" Background="#1AFFFFFF" Padding="10,6">
+                    <TextBlock Text="💡 Exemplos: &quot;Abrir Calculadora&quot; • &quot;Fechar Bloco de Notas&quot; • &quot;Ler tela&quot; • &quot;Selecionar para pesquisar&quot; • &quot;Timer 5 minutos&quot; • ou faça qualquer pergunta à IA!"
+                               FontSize="11"
+                               Opacity="0.78"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Feed de Comandos, Leitura de Ecrã & Conversa com a IA -->
+                <ScrollViewer x:Name="FeedScroll"
+                              Grid.Row="3"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="FeedPanel" Spacing="8"/>
+                </ScrollViewer>
+
+                <!-- Entrada de texto / comando manual -->
+                <Grid Grid.Row="4" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="CommandInputBox"
+                             Grid.Column="0"
+                             PlaceholderText="Digite um comando (ex: abrir edge, fechar notepad) ou pergunte à IA..."
+                             CornerRadius="12"
+                             KeyDown="CommandInputBox_KeyDown"/>
+                    <Button Grid.Column="1"
+                            Content="Enviar"
+                            CornerRadius="12"
+                            Padding="16,0"
+                            Height="36"
+                            Style="{ThemeResource AccentButtonStyle}"
+                            Click="SendCommandBtn_Click"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <controls:NeonBorderControl x:Name="PopupNeon" CornerRadiusValue="20" BorderThicknessValue="1.6"/>
+    </Grid>
+</Window>
+

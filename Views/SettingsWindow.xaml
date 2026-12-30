@@ -1,0 +1,1388 @@
+<Window
+    x:Class="AuraBar.WinUI.Views.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AuraBar.WinUI.Views.Controls"
+    xmlns:models="using:AuraBar.WinUI.Core.Models"
+    xmlns:vm="using:AuraBar.WinUI.ViewModels"
+    Title="Configurações — RRZC BAR">
+
+    <Grid x:Name="RootGrid" PointerMoved="RootGrid_PointerMoved">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <NavigationView x:Name="NavView"
+                        Grid.Row="0"
+                        IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False"
+                        PaneDisplayMode="Left"
+                        OpenPaneLength="210"
+                        SelectionChanged="NavView_SelectionChanged">
+
+            <NavigationView.PaneHeader>
+                <StackPanel Padding="14,12" Spacing="2">
+                    <TextBlock Text="RRZC BAR" FontSize="19" FontWeight="Bold"/>
+                    <TextBlock Text="WinUI 3 • Fluent Design 2" FontSize="11.5" Opacity="0.7"/>
+                </StackPanel>
+            </NavigationView.PaneHeader>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Geral" Tag="General" Icon="Setting" IsSelected="True"/>
+                <NavigationViewItem Content="Layout &amp; Ícones" Tag="LayoutIcons">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8A9;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Posição &amp; Monitores" Tag="Position" Icon="MapPin"/>
+                <NavigationViewItem Content="Temas &amp; Bordas Neon" Tag="ThemesNeon">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE790;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Central de Ações" Tag="ControlCenter">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE9E9;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Animações &amp; Efeitos" Tag="Animations">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE945;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Dock &amp; Apps" Tag="Dock" Icon="AllApps"/>
+                <NavigationViewItem Content="Robô Minimizado" Tag="Mascot">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE99A;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Mídia &amp; Player" Tag="Media">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8D6;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Atalhos de Teclado" Tag="Hotkeys">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE765;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Letreiro &amp; Toggles" Tag="Marquee" Icon="Message"/>
+                <NavigationViewItem Content="IA &amp; Pesquisa" Tag="AiSearch" Icon="Find"/>
+                <NavigationViewItem Content="Voz &amp; Leitor de Ecrã" Tag="VoiceOcr">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE720;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Sobre" Tag="About">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <ScrollViewer Padding="24,16,24,20">
+                <Grid>
+                    <!-- ABA 1: GERAL -->
+                    <StackPanel x:Name="TabGeneral" Spacing="14" Visibility="Visible">
+                        <TextBlock Text="Configurações Gerais &amp; Módulos" FontSize="22" FontWeight="SemiBold"/>
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <ToggleSwitch x:Name="AlwaysOnTopSwitch" Header="Sobrepor outros aplicativos (Sempre no topo)" OnContent="Sobrepor apps" OffContent="Ficar atrás de apps abertos" Toggled="PosOverlaySync_Toggled"/>
+                                <ToggleSwitch x:Name="HideOnMaximizedSwitch" Header="Ocultar menu automaticamente quando algum aplicativo estiver maximizado ou em tela cheia" OnContent="Ocultar automaticamente" OffContent="Manter visível" Toggled="PosOverlaySync_Toggled"/>
+                                <ToggleSwitch x:Name="RevealOnEdgeMaxSwitch" Header="Revelar barra temporariamente ao encostar o mouse na borda (com app maximizado)"/>
+                                <ToggleSwitch x:Name="StartWithWindowsSwitch" Header="Iniciar automaticamente com o Windows"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Notificações de Dispositivos USB -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <Grid>
+                                    <TextBlock Text="🔌 Notificações de Dispositivos USB" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center"/>
+                                    <Button Content="🔌 Testar Notificação" HorizontalAlignment="Right" Click="TestUsbNotificationBtn_Click"/>
+                                </Grid>
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="NotifyUsbSwitch" Grid.Column="0" Header="Notificar ao conectar / desconectar USB"/>
+                                    <ToggleSwitch x:Name="NotifyUsbSoundSwitch" Grid.Column="1" Header="Emitir som na notificação USB"/>
+                                </Grid>
+                                <Slider x:Name="UsbNotifySecondsSlider" Header="Tempo de exibição na tela (segundos)" Minimum="2" Maximum="10" StepFrequency="0.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Módulos Visíveis na Barra" FontWeight="SemiBold" FontSize="14.5"/>
+                                <CheckBox x:Name="ShowDockCheck" Content="Exibir Dock de Aplicativos estilo macOS"/>
+                                <CheckBox x:Name="ShowMarqueeCheck" Content="Exibir Letreiro Deslizante (Marquee)" Checked="ShowMarqueeCheck_Changed" Unchecked="ShowMarqueeCheck_Changed"/>
+                                <CheckBox x:Name="ShowQuickTogglesCheck" Content="Exibir Toggles Rápidos do Windows"/>
+                                <CheckBox x:Name="ShowSearchCheck" Content="Exibir Botão de Pesquisa Rápida"/>
+                                <CheckBox x:Name="ShowAiCheck" Content="Exibir Botão do Assistente de IA"/>
+                                <CheckBox x:Name="ShowStatsCheck" Content="Exibir Telemetria (CPU / RAM / Bateria)"/>
+                                <CheckBox x:Name="ShowClockCheck" Content="Exibir Relógio"/>
+                                <CheckBox x:Name="ShowSecondsCheck" Content="Mostrar segundos no relógio"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 1.5: LAYOUT, REORGANIZAÇÃO, ÍCONES & AÇÕES RÁPIDAS -->
+                    <StackPanel x:Name="TabLayoutIcons" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Reorganizar Barra, Ícones, Contornos &amp; Ações Rápidas" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Presets rápidos de layout -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Estilos Prontos da Barra" FontWeight="SemiBold" FontSize="14.5"/>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button Content="✨ Estilo Imagem (Velvet Clean + Ações Rápidas)" Style="{ThemeResource AccentButtonStyle}" Click="VelvetCleanPresetBtn_Click"/>
+                                    <Button Content="💎 Estilo Clássico (Dock Glass)" Click="ClassicGlassPresetBtn_Click"/>
+                                </StackPanel>
+                                <TextBlock Text="Use os presets acima ou personalize cada detalhe de ícones, contornos, espaçamento e ordem abaixo."
+                                           FontSize="11.5" Opacity="0.72" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Aparência, Contorno, Tipo, Tema & Espaçamento dos Ícones -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Tipo, Tema, Contornos &amp; Espaçamento dos Ícones" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <ComboBox x:Name="IconContainerStyleCombo" Grid.Column="0" Header="Estilo de Caixa / Contorno" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Limpo / Sem Caixa (Estilo Imagem)"/>
+                                        <ComboBoxItem Content="Caixa Glass Arredondada"/>
+                                        <ComboBoxItem Content="Apenas Contorno Fino"/>
+                                        <ComboBoxItem Content="Pílula / Circular"/>
+                                        <ComboBoxItem Content="Contorno Neon Colorido"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="IconVisualTypeCombo" Grid.Column="1" Header="Tipo de Ícones da Dock" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Ícones Reais Coloridos"/>
+                                        <ComboBoxItem Content="Monocromático Minimalista"/>
+                                        <ComboBoxItem Content="Duotone Neon"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="IconColorThemeCombo" Grid.Column="2" Header="Tema de Cor dos Ícones" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Cor do Tema Ativo"/>
+                                        <ComboBoxItem Content="Branco Puro"/>
+                                        <ComboBoxItem Content="Lavanda Ametista (Imagem)"/>
+                                        <ComboBoxItem Content="Ciano Néon"/>
+                                        <ComboBoxItem Content="Verde Esmeralda"/>
+                                        <ComboBoxItem Content="Rosa Néon"/>
+                                        <ComboBoxItem Content="Dourado Âmbar"/>
+                                        <ComboBoxItem Content="Cor Personalizada (HEX)"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CustomIconColorBox" Grid.Column="0" Header="Cor Personalizada (HEX)" PlaceholderText="#C4B5FD"/>
+                                    <ToggleSwitch x:Name="ShowDateInClockSwitch" Grid.Column="1" Header="Mostrar data junto ao relógio (ex: sáb 26 dez 12:56)"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="IconSpacingSlider" Grid.Column="0" Header="Espaçamento entre ícones (px)" Minimum="2" Maximum="22" StepFrequency="1"/>
+                                    <Slider x:Name="BarSectionSpacingSlider" Grid.Column="1" Header="Espaçamento entre módulos (px)" Minimum="2" Maximum="24" StepFrequency="1"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="IconCornerRadiusSlider" Grid.Column="0" Header="Arredondamento dos ícones (px)" Minimum="0" Maximum="20" StepFrequency="1"/>
+                                    <Slider x:Name="IconBorderThicknessSlider" Grid.Column="1" Header="Espessura do contorno (px)" Minimum="0" Maximum="2.5" StepFrequency="0.25"/>
+                                    <Slider x:Name="IconBgOpacitySlider" Grid.Column="2" Header="Opacidade do fundo dos ícones" Minimum="0" Maximum="0.50" StepFrequency="0.02"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Reorganizar Todos os Módulos da Barra -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Ordem &amp; Posição de Todos os Módulos da Barra (Esquerda → Direita)" FontWeight="SemiBold" FontSize="14.5"/>
+                                <ListView x:Name="BarModulesList" MaxHeight="270" SelectionMode="None">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ReorderableBarModuleItem">
+                                            <Grid Padding="4,2">
+                                                <CheckBox Content="{x:Bind Label}" IsChecked="{x:Bind IsEnabled, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
+                                                    <Button Content="⬆️" Padding="8,3" Tag="{x:Bind}" Click="MoveModuleUpBtn_Click" ToolTipService.ToolTip="Mover para esquerda/cima"/>
+                                                    <Button Content="⬇️" Padding="8,3" Tag="{x:Bind}" Click="MoveModuleDownBtn_Click" ToolTipService.ToolTip="Mover para direita/baixo"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ícones de Ações Rápidas (Ativar, Desativar & Reordenar) -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Ícones de Ações Rápidas da Barra (Ativar / Desativar e Reordenar)" FontWeight="SemiBold" FontSize="14.5"/>
+                                <ListView x:Name="QuickActionsList" MaxHeight="300" SelectionMode="None">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ReorderableQuickActionItem">
+                                            <Grid Padding="4,2">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                    <CheckBox IsChecked="{x:Bind IsEnabled, Mode=TwoWay}" MinWidth="24"/>
+                                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="14"/>
+                                                    <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
+                                                    <Button Content="⬆️" Padding="8,3" Tag="{x:Bind}" Click="MoveQuickActionUpBtn_Click"/>
+                                                    <Button Content="⬇️" Padding="8,3" Tag="{x:Bind}" Click="MoveQuickActionDownBtn_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 2: POSIÇÃO & MONITORES -->
+                    <StackPanel x:Name="TabPosition" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Posicionamento Livre, Ancoragem &amp; Monitores" FontSize="22" FontWeight="SemiBold"/>
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <ComboBox x:Name="PositionCombo" Header="Ancoragem / Modo da Barra" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="Topo (Ancorada)"/>
+                                    <ComboBoxItem Content="Base (Ancorada)"/>
+                                    <ComboBoxItem Content="Esquerda (Vertical)"/>
+                                    <ComboBoxItem Content="Direita (Vertical)"/>
+                                    <ComboBoxItem Content="Flutuante Livre (Coordenadas X / Y)"/>
+                                </ComboBox>
+
+                                <ComboBox x:Name="MonitorCombo" Header="Monitor Alvo (Multi-Monitor + DPI Scaling)"
+                                          HorizontalAlignment="Stretch" DisplayMemberPath="Label"/>
+
+                                <ToggleSwitch x:Name="LockPositionSwitch" Header="Travar posição (desabilita arraste manual)"/>
+                                <ToggleSwitch x:Name="PosAlwaysOnTopSwitch" Header="Sobrepor outros aplicativos (Sempre no topo)" Toggled="PosOverlaySync_Toggled"/>
+                                <ToggleSwitch x:Name="PosHideOnMaxSwitch" Header="Ocultar menu automaticamente com app maximizado / tela cheia" Toggled="PosOverlaySync_Toggled"/>
+                                <ToggleSwitch x:Name="AppBarSwitch" Header="Registrar como AppBar do Windows (reserva espaço para não cobrir janelas)"/>
+                                <ToggleSwitch x:Name="AutoHideSwitch" Header="Auto-Hide inteligente ao afastar o mouse"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <NumberBox x:Name="FloatingXBox" Grid.Column="0" Header="Coordenada Flutuante X (px)" SpinButtonPlacementMode="Inline"/>
+                                    <NumberBox x:Name="FloatingYBox" Grid.Column="1" Header="Coordenada Flutuante Y (px)" SpinButtonPlacementMode="Inline"/>
+                                </Grid>
+
+                                <Slider x:Name="ThicknessSlider" Header="Espessura / Altura da Barra (DIP)" Minimum="38" Maximum="86" StepFrequency="2"/>
+                                <Slider x:Name="LengthSlider" Header="Comprimento relativo ao Monitor (%)" Minimum="45" Maximum="100" StepFrequency="1"/>
+                                <Slider x:Name="MarginSlider" Header="Margem da borda da tela (DIP)" Minimum="0" Maximum="48" StepFrequency="2"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 3: TEMAS & BORDAS NEON -->
+                    <StackPanel x:Name="TabThemesNeon" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Galeria de Temas, Liquid Glass &amp; Bordas Neon" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Preview ao vivo da Borda Neon Win2D -->
+                        <Grid Height="76" CornerRadius="18">
+                            <Border x:Name="LivePreviewSurface" Margin="3" CornerRadius="18" Background="#80141E36">
+                                <TextBlock Text="Pré-visualização em tempo real • Liquid Glass + Win2D Neon GPU"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                            </Border>
+                            <controls:NeonBorderControl x:Name="LiveNeonPreview" CornerRadiusValue="18"/>
+                        </Grid>
+
+                        <!-- Galeria de Temas -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Galeria de Temas Prontos" FontWeight="SemiBold" FontSize="14.5"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="💜 Velvet Pill (Ametista)" Tag="velvet-pill" Style="{ThemeResource AccentButtonStyle}" Click="ThemePresetBtn_Click"/>
+                                    <Button Content="🌌 Midnight Violet" Tag="midnight-amethyst" Click="ThemePresetBtn_Click"/>
+                                    <Button Content="💧 Liquid Glass" Tag="liquid-glass" Click="ThemePresetBtn_Click"/>
+                                    <Button Content="🌑 Dark Frosted" Tag="dark-frosted" Click="ThemePresetBtn_Click"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="⬜ Minimalist" Tag="minimalist" Click="ThemePresetBtn_Click"/>
+                                    <Button Content="⚡ Cyberpunk Neon" Tag="cyberpunk-neon" Click="ThemePresetBtn_Click"/>
+                                    <Button Content="☀️ Light Acrylic" Tag="light-acrylic" Click="ThemePresetBtn_Click"/>
+                                </StackPanel>
+
+                                <ComboBox x:Name="BackdropCombo" Header="Material Backdrop do Windows (Fluent 2)" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="Liquid Glass (Acrílico + Brilho Especular)"/>
+                                    <ComboBoxItem Content="Desktop Acrylic"/>
+                                    <ComboBoxItem Content="Mica"/>
+                                    <ComboBoxItem Content="Mica Alt"/>
+                                </ComboBox>
+
+                                <Slider x:Name="CornerRadiusSlider" Header="Arredondamento dos Cantos (px)" Minimum="0" Maximum="30" StepFrequency="1" ValueChanged="NeonPreviewInput_Changed"/>
+                                <Slider x:Name="SurfaceOpacitySlider" Header="Opacidade da Superfície" Minimum="0.35" Maximum="1.0" StepFrequency="0.05"/>
+                                <ToggleSwitch x:Name="SpecularSheenSwitch" Header="Exibir reflexo especular superior (Liquid Glass)"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Customização de Bordas & Neon -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Motor de Bordas &amp; Animações Neon (Win2D GPU)" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="✨ Borda Pílula Cristalina" Tag="pill-glass" Style="{ThemeResource AccentButtonStyle}" Click="BorderQuickPresetBtn_Click"/>
+                                    <Button Content="💜 Destaque Inferior" Tag="bottom-glow" Click="BorderQuickPresetBtn_Click"/>
+                                    <Button Content="☄️ Cometa Orbital" Tag="comet" Click="BorderQuickPresetBtn_Click"/>
+                                    <Button Content="🌊 Onda Dupla" Tag="dual-wave" Click="BorderQuickPresetBtn_Click"/>
+                                    <Button Content="🔦 Spotlight Mouse" Tag="spotlight" Click="BorderQuickPresetBtn_Click"/>
+                                </StackPanel>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="NeonModeCombo" Grid.Column="0" Header="Modo de Animação da Borda" HorizontalAlignment="Stretch" SelectionChanged="NeonPreviewInput_Changed">
+                                        <ComboBoxItem Content="Desligado (Borda Simples)"/>
+                                        <ComboBoxItem Content="Brilho Estático (Static Glow)"/>
+                                        <ComboBoxItem Content="Gradiente Rotativo (RGB / Chroma Flow)"/>
+                                        <ComboBoxItem Content="Pulso Suave (Breathing)"/>
+                                        <ComboBoxItem Content="Reação ao Áudio do Sistema (Audio-Reactive)"/>
+                                        <ComboBoxItem Content="Reação ao Mouse (Hover-Reactive)"/>
+                                        <ComboBoxItem Content="Cometa Orbital (Percorre a Pílula)"/>
+                                        <ComboBoxItem Content="Onda Dupla (Topo + Base)"/>
+                                        <ComboBoxItem Content="Spotlight Magnético (Segue o Mouse)"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="BarBorderStyleCombo" Grid.Column="1" Header="Estilo de Contorno da Borda" HorizontalAlignment="Stretch" SelectionChanged="NeonPreviewInput_Changed">
+                                        <ComboBoxItem Content="Contínua (Solid)"/>
+                                        <ComboBoxItem Content="Tracejada (Dashed)"/>
+                                        <ComboBoxItem Content="Pontilhada (Dotted)"/>
+                                        <ComboBoxItem Content="Contorno Duplo Neon"/>
+                                        <ComboBoxItem Content="Apenas Borda Superior &amp; Inferior"/>
+                                        <ComboBoxItem Content="Destaque Inferior Luminoso"/>
+                                        <ComboBoxItem Content="Pílula Glass Cristalina (Recomendado)"/>
+                                        <ComboBoxItem Content="Sem Borda"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ColorPrimaryBox" Grid.Column="0" Header="Cor Primária (HEX)" PlaceholderText="#8B74B8" TextChanged="NeonPreviewInput_Changed"/>
+                                    <TextBox x:Name="ColorSecondaryBox" Grid.Column="1" Header="Cor Secundária (HEX)" PlaceholderText="#6F5A9E" TextChanged="NeonPreviewInput_Changed"/>
+                                    <TextBox x:Name="ColorTertiaryBox" Grid.Column="2" Header="Cor Terciária (HEX)" PlaceholderText="#9D84CC" TextChanged="NeonPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="BorderThicknessSlider" Grid.Column="0" Header="Espessura da Borda (px)" Minimum="0.5" Maximum="6.0" StepFrequency="0.25" ValueChanged="NeonPreviewInput_Changed"/>
+                                    <Slider x:Name="BorderOpacitySlider" Grid.Column="1" Header="Opacidade da Borda" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="NeonPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="NeonSpeedSlider" Grid.Column="0" Header="Velocidade da Animação Neon" Minimum="0.2" Maximum="4.0" StepFrequency="0.1" ValueChanged="NeonPreviewInput_Changed"/>
+                                    <Slider x:Name="NeonIntensitySlider" Grid.Column="1" Header="Intensidade do Brilho (Glow)" Minimum="0.0" Maximum="1.5" StepFrequency="0.05" ValueChanged="NeonPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="BorderGlowSpreadSlider" Grid.Column="0" Header="Alcance / Espalhamento do Halo" Minimum="0.5" Maximum="3.0" StepFrequency="0.1" ValueChanged="NeonPreviewInput_Changed"/>
+                                    <Slider x:Name="BorderInnerRimSlider" Grid.Column="1" Header="Brilho do Fio Cristalino Interno" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="NeonPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="BorderOuterShadowSwitch" Grid.Column="0" Header="Sombra externa suave da barra" Toggled="NeonPreviewInput_Changed"/>
+                                    <Slider x:Name="BorderShadowOpacitySlider" Grid.Column="1" Header="Intensidade da Sombra da Barra" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="NeonPreviewInput_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 3.5: CENTRAL DE AÇÕES (CONFIGURÁVEL & EXTENSÍVEL) -->
+                    <StackPanel x:Name="TabControlCenter" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Configurar Central de Ações" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Aparência e Layout da Central -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Layout &amp; Blocos da Central de Ações" FontWeight="SemiBold" FontSize="14.5"/>
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CcColumnsCombo" Grid.Column="0" Header="Colunas de Ícones" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="2 Colunas (Cartões Largos)"/>
+                                        <ComboBoxItem Content="3 Colunas (Equilibrado)"/>
+                                        <ComboBoxItem Content="4 Colunas (Compacto / Mais Ícones)"/>
+                                    </ComboBox>
+                                    <ComboBox x:Name="CcTileStyleCombo" Grid.Column="1" Header="Estilo dos Botões" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Cartões Glass (Título + Status)"/>
+                                        <ComboBoxItem Content="Pílula Compacta"/>
+                                        <ComboBoxItem Content="Contorno Néon"/>
+                                    </ComboBox>
+                                    <Slider x:Name="CcWidthSlider" Grid.Column="2" Header="Largura do Painel (px)" Minimum="380" Maximum="640" StepFrequency="10"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="CcAudioSlidersSwitch" Grid.Column="0" Header="Controles de Áudio &amp; Mic"/>
+                                    <ToggleSwitch x:Name="CcMediaCardSwitch" Grid.Column="1" Header="Mini Player de Mídia"/>
+                                    <ToggleSwitch x:Name="CcFooterStatsSwitch" Grid.Column="2" Header="Rodapé CPU / RAM / Bateria"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ícones Nativos Habilitáveis e Reordenáveis -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <Grid>
+                                    <TextBlock Text="Ícones da Central de Ações (Ativar / Desativar e Reordenar)" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center"/>
+                                    <Button Content="Ativar Todos" HorizontalAlignment="Right" Click="EnableAllCcTilesBtn_Click"/>
+                                </Grid>
+                                <ListView x:Name="ControlCenterTilesList" MaxHeight="280" SelectionMode="None">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ReorderableQuickActionItem">
+                                            <Grid Padding="4,2">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                    <CheckBox IsChecked="{x:Bind IsEnabled, Mode=TwoWay}" MinWidth="24"/>
+                                                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="14"/>
+                                                    <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="4">
+                                                    <Button Content="⬆️" Padding="8,3" Tag="{x:Bind}" Click="MoveCcTileUpBtn_Click"/>
+                                                    <Button Content="⬇️" Padding="8,3" Tag="{x:Bind}" Click="MoveCcTileDownBtn_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Adicionar Mais Ícones Personalizados (Apps, Comandos, Pastas, Sites) -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Adicionar Mais Ícones Personalizados na Central de Ações" FontWeight="SemiBold" FontSize="14.5"/>
+                                <TextBlock Text="Adicione qualquer aplicativo (.exe/.lnk), pasta, comando ou URL (ex: https://youtube.com, ms-settings:display) como botão dentro da Central de Ações."
+                                           FontSize="11.5" Opacity="0.72" TextWrapping="Wrap"/>
+
+                                <Grid ColumnSpacing="8" RowSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="105"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="NewCcTileLabelBox" Grid.Column="0" Header="Nome" PlaceholderText="Ex: Spotify"/>
+                                    <TextBox x:Name="NewCcTilePathBox" Grid.Column="1" Header="App / Pasta / URL" PlaceholderText="Caminho ou https://..."/>
+                                    <TextBox x:Name="NewCcTileGlyphBox" Grid.Column="2" Header="Ícone/Emoji" PlaceholderText="⚡"/>
+                                    <TextBox x:Name="NewCcTileAccentBox" Grid.Column="3" Header="Cor (HEX)" PlaceholderText="#C4B5FD"/>
+                                    <Button Grid.Column="4" Content="Procurar..." VerticalAlignment="Bottom" Click="BrowseCcTileBtn_Click"/>
+                                    <Button Grid.Column="5" Content="+ Adicionar" VerticalAlignment="Bottom" Style="{ThemeResource AccentButtonStyle}" Click="AddCcTileBtn_Click"/>
+                                </Grid>
+
+                                <ListView x:Name="ControlCenterCustomTilesList" MaxHeight="170" SelectionMode="None">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:ControlCenterCustomTile">
+                                            <Grid Padding="4,2">
+                                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind IconGlyph}" FontSize="15" VerticalAlignment="Center"/>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{x:Bind Label}" FontWeight="SemiBold" FontSize="12.5"/>
+                                                        <TextBlock Text="{x:Bind TargetPath}" FontSize="11" Opacity="0.68"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <Button Content="Remover" HorizontalAlignment="Right" Tag="{x:Bind}" Click="RemoveCcTileBtn_Click"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 3.8: ANIMAÇÕES & EFEITOS GERAIS DO MENU -->
+                    <StackPanel x:Name="TabAnimations" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Animações &amp; Efeitos Gerais do Menu" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Presets rápidos de animações -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Perfis Prontos de Animação &amp; Efeitos" FontWeight="SemiBold" FontSize="14.5"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="✨ Fluido Elegante (Padrão)" Tag="smooth" Style="{ThemeResource AccentButtonStyle}" Click="AnimPresetBtn_Click"/>
+                                    <Button Content="⚡ Dinâmico / Néon Vivo" Tag="vivid" Click="AnimPresetBtn_Click"/>
+                                    <Button Content="🪶 Ultra-Leve / Sem Animações" Tag="minimal" Click="AnimPresetBtn_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Animações de Entrada, Hover, Clique e Gaveta -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Animações de Interação do Menu &amp; Popups" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="MenuOpenAnimCombo" Grid.Column="0" Header="Animação de Abertura (Central, Timer, Transferência...)" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Nenhuma (Instantânea)"/>
+                                        <ComboBoxItem Content="Fade Suave"/>
+                                        <ComboBoxItem Content="Deslizar da Borda (Slide)"/>
+                                        <ComboBoxItem Content="Zoom Elástico (Spring Pop)"/>
+                                        <ComboBoxItem Content="Expansão Líquida (Liquid Expand)"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="InlineTrayAnimCombo" Grid.Column="1" Header="Animação da Gaveta Retrátil (‹ / ›)" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Instantânea"/>
+                                        <ComboBoxItem Content="Deslizar Suave em Bloco"/>
+                                        <ComboBoxItem Content="Cascata Suave (Ícone por Ícone)"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="MenuHoverEffectCombo" Grid.Column="0" Header="Efeito ao Passar o Mouse nos Ícones" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Nenhum"/>
+                                        <ComboBoxItem Content="Escala Suave (Soft Scale)"/>
+                                        <ComboBoxItem Content="Pulso Néon"/>
+                                        <ComboBoxItem Content="Elevação Flutuante (Float Lift)"/>
+                                        <ComboBoxItem Content="Brilho Magnético (Magnetic Glow)"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="MenuClickEffectCombo" Grid.Column="1" Header="Feedback Visual ao Clicar" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Nenhum"/>
+                                        <ComboBoxItem Content="Salto Elástico (Bounce)"/>
+                                        <ComboBoxItem Content="Flash Néon"/>
+                                        <ComboBoxItem Content="Micro-Pressão Tátil"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="MenuAnimSpeedSlider" Grid.Column="0" Header="Velocidade Global das Animações (x)" Minimum="0.4" Maximum="2.0" StepFrequency="0.1"/>
+                                    <Slider x:Name="MenuHoverScaleSlider" Grid.Column="1" Header="Intensidade / Escala do Hover" Minimum="1.0" Maximum="1.35" StepFrequency="0.02"/>
+                                </Grid>
+
+                                <ToggleSwitch x:Name="EnablePopupAnimsSwitch" Header="Animar abertura de janelas flutuantes (Central de Ações, Timer, Área de Transferência)"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Efeitos Visuais Especiais da Superfície & Bordas -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Efeitos Visuais da Barra &amp; Luz Ambiente" FontWeight="SemiBold" FontSize="14.5"/>
+                                <ToggleSwitch x:Name="EnableMouseSpotlightSwitch" Header="Spotlight Magnético: ponto de luz acompanha o mouse pela borda da barra"/>
+                                <ToggleSwitch x:Name="EnableAmbientAuroraSwitch" Header="Aurora Líquida Interna: gradiente colorido suave em movimento no fundo da barra"/>
+                                <Slider x:Name="AmbientAuroraOpacitySlider" Header="Intensidade da Aurora Líquida" Minimum="0.0" Maximum="0.50" StepFrequency="0.02"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 4: DOCK & APPS -->
+                    <StackPanel x:Name="TabDock" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Dock Estilo macOS &amp; Aplicativos Fixados" FontSize="22" FontWeight="SemiBold"/>
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <ToggleSwitch x:Name="CollapseDrawerSwitch" Header="Ocultar todos os apps na Gaveta de Apps (modo barra limpa)"/>
+                                <ToggleSwitch x:Name="AutoExpandBarSwitch" Header="Expandir comprimento da barra automaticamente conforme os apps"/>
+                                <Slider x:Name="MaxVisibleAppsSlider" Header="Máximo de apps visíveis antes de ocultar com setas" Minimum="3" Maximum="20" StepFrequency="1"/>
+                                <ToggleSwitch x:Name="DockMagSwitch" Header="Ativar magnificação suave no ícone selecionado"/>
+                                <ToggleSwitch x:Name="DockBounceSwitch" Header="Animação de bounce ao abrir aplicativos"/>
+                                <ToggleSwitch x:Name="DockRunningSwitch" Header="Indicador de aplicativo em execução"/>
+                                <Slider x:Name="IconSizeSlider" Header="Tamanho base dos ícones (px)" Minimum="24" Maximum="46" StepFrequency="2"/>
+                                <Slider x:Name="MaxScaleSlider" Header="Escala máxima de magnificação" Minimum="1.0" Maximum="1.8" StepFrequency="0.05"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Aplicativos Fixados (você também pode arrastar arquivos sobre a barra)" FontWeight="SemiBold"/>
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="NewAppNameBox" Grid.Column="0" PlaceholderText="Nome (ex: VS Code)"/>
+                                    <TextBox x:Name="NewAppPathBox" Grid.Column="1" PlaceholderText="Caminho (.exe, .lnk ou URI ms-settings:)"/>
+                                    <Button Grid.Column="2" Content="Procurar..." Click="BrowseAppBtn_Click"/>
+                                    <Button Grid.Column="3" Content="Fixar" Style="{ThemeResource AccentButtonStyle}" Click="AddAppBtn_Click"/>
+                                </Grid>
+
+                                <ListView x:Name="PinnedAppsList" MaxHeight="220" SelectionMode="None">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:PinnedApp">
+                                            <Grid Padding="4">
+                                                <StackPanel>
+                                                    <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{x:Bind TargetPath}" FontSize="11.5" Opacity="0.7"/>
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" VerticalAlignment="Center">
+                                                    <CheckBox Content="Fixar na barra"
+                                                              IsChecked="{x:Bind ShowOnBar, Mode=TwoWay}"
+                                                              MinWidth="0"/>
+                                                    <Button Content="Remover"
+                                                            Tag="{x:Bind}" Click="RemoveAppBtn_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 4.5: ROBÔ MINIMIZADO -->
+                    <StackPanel x:Name="TabMascot" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Robô Vivo (Modo Minimizado)" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Pré-visualização ao vivo + Botões de teste -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <Grid ColumnSpacing="18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="116" Height="116" CornerRadius="58"
+                                        Background="#18000000" VerticalAlignment="Center">
+                                    <controls:MascotCanvasControl x:Name="LiveMascotPreview"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                                    <TextBlock Text="Pré-visualização em tempo real • Teste as reações e sons" FontWeight="SemiBold" FontSize="14"/>
+                                    <TextBlock Text="Escolha o rosto, cores, animações e configure como o robô reage aos eventos do Windows."
+                                               FontSize="12" Opacity="0.75" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="🖱️ Clique" Tag="MouseClick" Click="TestMascotEventBtn_Click"/>
+                                        <Button Content="📄 Arquivo" Tag="FileSelected" Click="TestMascotEventBtn_Click"/>
+                                        <Button Content="⏳ Copiando" Tag="FileCopying" Click="TestMascotEventBtn_Click"/>
+                                        <Button Content="✅ Finalizada" Tag="CopyFinished" Click="TestMascotEventBtn_Click"/>
+                                        <Button Content="🎵 Música" Style="{ThemeResource AccentButtonStyle}" Click="TestMascotMusicBtn_Click"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Rosto, Animação & Aparência -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Rosto, Animações &amp; Comportamento" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotEnabledSwitch" Grid.Column="0" Header="Ativar Robô ao minimizar"/>
+                                    <ToggleSwitch x:Name="MascotSoundSwitch" Grid.Column="1" Header="Habilitar sons do Robô"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="MascotSoundPackCombo" Grid.Column="0" Header="Tipo de Som / Timbre do Robô (12 pacotes)" HorizontalAlignment="Stretch" SelectionChanged="MascotSoundPackCombo_SelectionChanged">
+                                        <ComboBoxItem Content="🤖 Robô Companheiro (Suave)"/>
+                                        <ComboBoxItem Content="🕹️ Chiptune 8-bit Retrô"/>
+                                        <ComboBoxItem Content="🔔 Sinos Kawaii Cristalinos"/>
+                                        <ComboBoxItem Content="🛸 Droide Sci-Fi (Espacial)"/>
+                                        <ComboBoxItem Content="🎧 Lo-Fi Suave (Grave Quente)"/>
+                                        <ComboBoxItem Content="🎵 Flauta Orgânica"/>
+                                        <ComboBoxItem Content="🎹 Marimba de Cristal"/>
+                                        <ComboBoxItem Content="⚙️ Mecha Titan (Grave Metálico)"/>
+                                        <ComboBoxItem Content="🫧 Bolhas Pop (Elástico)"/>
+                                        <ComboBoxItem Content="⚡ Synthwave Laser"/>
+                                        <ComboBoxItem Content="🎼 Caixinha de Música"/>
+                                        <ComboBoxItem Content="🌌 Eco Cósmico"/>
+                                    </ComboBox>
+                                    <Button Grid.Column="1" Content="🔊 Testar Som" VerticalAlignment="Bottom" Click="TestMascotSoundPackBtn_Click"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="MascotFaceCombo" Grid.Column="0" Header="Estilo de Rosto do Robô (12 rostos)"
+                                              HorizontalAlignment="Stretch" SelectionChanged="MascotPreviewInput_Changed">
+                                        <ComboBoxItem Content="🤖 Cyber Buddy (Clássico)"/>
+                                        <ComboBoxItem Content="🐱 Kawaii Cat (Gatinho Néon)"/>
+                                        <ComboBoxItem Content="👾 Pixel Retro (LED 8-bit)"/>
+                                        <ComboBoxItem Content="✨ Minimal Halo (Auréola)"/>
+                                        <ComboBoxItem Content="😊 Happy Bot (Sobrancelhas)"/>
+                                        <ComboBoxItem Content="👁️ Cyclops Neon (Visor Único)"/>
+                                        <ComboBoxItem Content="🥷 Cyber Ninja (Bandana Néon)"/>
+                                        <ComboBoxItem Content="👩‍🚀 Astro Espacial (Estrelado)"/>
+                                        <ComboBoxItem Content="😎 Cool Shades (Óculos Néon)"/>
+                                        <ComboBoxItem Content="🦊 Cyber Fox (Raposa Néon)"/>
+                                        <ComboBoxItem Content="😴 Zen Sonolento (Zzz)"/>
+                                        <ComboBoxItem Content="😈 Neon Imp (Chifrinhos Néon)"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="MascotIdleAnimCombo" Grid.Column="1" Header="Animação em Repouso"
+                                              HorizontalAlignment="Stretch" SelectionChanged="MascotPreviewInput_Changed">
+                                        <ComboBoxItem Content="Respiração Suave"/>
+                                        <ComboBoxItem Content="Flutuação Contínua"/>
+                                        <ComboBoxItem Content="Energético (Saltitante)"/>
+                                        <ComboBoxItem Content="Zen Calmo"/>
+                                        <ComboBoxItem Content="Balanço Disco"/>
+                                        <ComboBoxItem Content="Inclinação Orbital"/>
+                                        <ComboBoxItem Content="Desligada (Estático)"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Slider x:Name="MascotDiameterSlider" Header="Tamanho do Círculo do Robô (px)" Minimum="92" Maximum="168" StepFrequency="4"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotFollowMouseSwitch" Grid.Column="0" Header="Olhos e cabeça seguem o mouse" Toggled="MascotPreviewInput_Changed"/>
+                                    <ToggleSwitch x:Name="MascotBlinkSwitch" Grid.Column="1" Header="Piscar natural" Toggled="MascotPreviewInput_Changed"/>
+                                    <ToggleSwitch x:Name="MascotNeonRingSwitch" Grid.Column="2" Header="Anel néon giratório" Toggled="MascotPreviewInput_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Brilho, Contornos & Sombra do Robô (com preview ao vivo!) -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="✨ Brilho, Contornos &amp; Sombra do Robô" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="MascotGlowIntensitySlider" Grid.Column="0" Header="Intensidade do Brilho Néon (Glow)" Minimum="0.0" Maximum="2.0" StepFrequency="0.05" ValueChanged="MascotPreviewInput_Changed"/>
+                                    <Slider x:Name="MascotGlassSheenSlider" Grid.Column="1" Header="Brilho Especular de Vidro (Topo)" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="MascotPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="MascotRingThicknessSlider" Grid.Column="0" Header="Espessura do Contorno (px)" Minimum="0.5" Maximum="6.0" StepFrequency="0.2" ValueChanged="MascotPreviewInput_Changed"/>
+                                    <Slider x:Name="MascotRingOpacitySlider" Grid.Column="1" Header="Opacidade do Contorno" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="MascotPreviewInput_Changed"/>
+                                    <Slider x:Name="MascotInnerRimSlider" Grid.Column="2" Header="Fio Cristalino Interno" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="MascotPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotShadowEnabledSwitch" Grid.Column="0" Header="Ativar Sombra Circular" Toggled="MascotPreviewInput_Changed"/>
+                                    <Slider x:Name="MascotShadowOpacitySlider" Grid.Column="1" Header="Intensidade da Sombra" Minimum="0.0" Maximum="1.0" StepFrequency="0.05" ValueChanged="MascotPreviewInput_Changed"/>
+                                    <Slider x:Name="MascotShadowSpreadSlider" Grid.Column="2" Header="Alcance da Sombra &amp; Halo" Minimum="0.4" Maximum="2.0" StepFrequency="0.05" ValueChanged="MascotPreviewInput_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Paleta de Cores do Robô -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Cores do Robô" FontWeight="SemiBold" FontSize="14.5"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="💎 Cyber Ciano" Tag="cyber" Click="MascotPaletteBtn_Click"/>
+                                    <Button Content="💜 Velvet Ametista" Tag="velvet" Click="MascotPaletteBtn_Click"/>
+                                    <Button Content="🌸 Kawaii Rosa" Tag="kawaii" Click="MascotPaletteBtn_Click"/>
+                                    <Button Content="🟢 Matrix Verde" Tag="matrix" Click="MascotPaletteBtn_Click"/>
+                                    <Button Content="☀️ Solar Ouro" Tag="solar" Click="MascotPaletteBtn_Click"/>
+                                </StackPanel>
+
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="MascotBodyColorBox" Grid.Column="0" Header="Corpo" PlaceholderText="#E2E8F0" TextChanged="MascotPreviewInput_Changed"/>
+                                    <TextBox x:Name="MascotVisorColorBox" Grid.Column="1" Header="Visor" PlaceholderText="#0F172A" TextChanged="MascotPreviewInput_Changed"/>
+                                    <TextBox x:Name="MascotEyeColorBox" Grid.Column="2" Header="Olhos" PlaceholderText="#00E5FF" TextChanged="MascotPreviewInput_Changed"/>
+                                    <TextBox x:Name="MascotAccentColorBox" Grid.Column="3" Header="Detalhes" PlaceholderText="#A855F7" TextChanged="MascotPreviewInput_Changed"/>
+                                    <TextBox x:Name="MascotCheekColorBox" Grid.Column="4" Header="Bochechas" PlaceholderText="#EC4899" TextChanged="MascotPreviewInput_Changed"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Interação do Robô com Música / Vídeo do Sistema -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="🎵 Interação do Robô com Músicas e Vídeos do Sistema" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotReactMusicSwitch" Grid.Column="0" Header="Acompanhar músicas/vídeos tocando no Windows" Toggled="MascotPreviewInput_Changed"/>
+                                    <ToggleSwitch x:Name="MascotMusicHeadphonesSwitch" Grid.Column="1" Header="Exibir fones néon pulsantes ao tocar música" Toggled="MascotPreviewInput_Changed"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="MascotMusicMotionCombo" Grid.Column="0" Header="Movimento do Robô no Ritmo" HorizontalAlignment="Stretch" SelectionChanged="MascotPreviewInput_Changed">
+                                        <ComboBoxItem Content="Balançar Cabeça (Head Bob)"/>
+                                        <ComboBoxItem Content="Dança Completa (Full Dance)"/>
+                                        <ComboBoxItem Content="Balanço Lateral (Groove Sway)"/>
+                                        <ComboBoxItem Content="Pulo na Batida (Bass Bounce)"/>
+                                        <ComboBoxItem Content="Giro Rítmico (Hypnotic Spin)"/>
+                                        <ComboBoxItem Content="Sem Movimento (Só Efeitos)"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="MascotMusicEffectCombo" Grid.Column="1" Header="Efeito Visual Musical" HorizontalAlignment="Stretch" SelectionChanged="MascotPreviewInput_Changed">
+                                        <ComboBoxItem Content="Equalizador Néon Circular"/>
+                                        <ComboBoxItem Content="Ondas Pulsantes na Batida"/>
+                                        <ComboBoxItem Content="Notas Musicais Flutuantes (♪ ♫)"/>
+                                        <ComboBoxItem Content="Brilho Arco-Íris RGB"/>
+                                        <ComboBoxItem Content="Todos os Efeitos Combinados"/>
+                                        <ComboBoxItem Content="Sem Efeito Extra"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <Slider x:Name="MascotMusicSensitivitySlider" Header="Sensibilidade ao Áudio / Batida" Minimum="0.5" Maximum="3.0" StepFrequency="0.1" ValueChanged="MascotPreviewInput_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ações & Reações Configuráveis por Evento -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Ações Automáticas do Robô (Habilitar / Desabilitar e Escolher Reação)" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <!-- 1. Clique do Mouse -->
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="240"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotReactClickSwitch" Grid.Column="0" Header="🖱️ Quando o mouse for clicado"/>
+                                    <ComboBox x:Name="MascotClickActionCombo" Grid.Column="1" Header="Ação ao clicar" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Pulo Feliz + Som"/>
+                                        <ComboBoxItem Content="Piscadela + Risada"/>
+                                        <ComboBoxItem Content="Olhar Curioso"/>
+                                        <ComboBoxItem Content="Animação Trabalhando"/>
+                                        <ComboBoxItem Content="Celebração + Faíscas"/>
+                                        <ComboBoxItem Content="Balançar / Girar Cabeça"/>
+                                        <ComboBoxItem Content="Explosão de Corações"/>
+                                        <ComboBoxItem Content="Dança Musical"/>
+                                        <ComboBoxItem Content="Apenas Som"/>
+                                        <ComboBoxItem Content="Nenhuma"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <!-- 2. Arquivo Selecionado -->
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="240"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotReactFileSelectSwitch" Grid.Column="0" Header="📄 Quando um arquivo for selecionado"/>
+                                    <ComboBox x:Name="MascotFileSelectActionCombo" Grid.Column="1" Header="Ação ao selecionar arquivo" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Pulo Feliz + Som"/>
+                                        <ComboBoxItem Content="Piscadela + Risada"/>
+                                        <ComboBoxItem Content="Olhar Curioso"/>
+                                        <ComboBoxItem Content="Animação Trabalhando"/>
+                                        <ComboBoxItem Content="Celebração + Faíscas"/>
+                                        <ComboBoxItem Content="Balançar / Girar Cabeça"/>
+                                        <ComboBoxItem Content="Explosão de Corações"/>
+                                        <ComboBoxItem Content="Dança Musical"/>
+                                        <ComboBoxItem Content="Apenas Som"/>
+                                        <ComboBoxItem Content="Nenhuma"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <!-- 3. Arquivo Sendo Copiado -->
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="240"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotReactCopyingSwitch" Grid.Column="0" Header="⏳ Enquanto arquivo estiver sendo copiado"/>
+                                    <ComboBox x:Name="MascotCopyingActionCombo" Grid.Column="1" Header="Ação durante a cópia" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Pulo Feliz + Som"/>
+                                        <ComboBoxItem Content="Piscadela + Risada"/>
+                                        <ComboBoxItem Content="Olhar Curioso"/>
+                                        <ComboBoxItem Content="Animação Trabalhando"/>
+                                        <ComboBoxItem Content="Celebração + Faíscas"/>
+                                        <ComboBoxItem Content="Balançar / Girar Cabeça"/>
+                                        <ComboBoxItem Content="Explosão de Corações"/>
+                                        <ComboBoxItem Content="Dança Musical"/>
+                                        <ComboBoxItem Content="Apenas Som"/>
+                                        <ComboBoxItem Content="Nenhuma"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <!-- 4. Cópia Finalizada -->
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="240"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MascotReactCopyDoneSwitch" Grid.Column="0" Header="✅ Quando a cópia for finalizada"/>
+                                    <ComboBox x:Name="MascotCopyDoneActionCombo" Grid.Column="1" Header="Ação ao finalizar cópia" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Pulo Feliz + Som"/>
+                                        <ComboBoxItem Content="Piscadela + Risada"/>
+                                        <ComboBoxItem Content="Olhar Curioso"/>
+                                        <ComboBoxItem Content="Animação Trabalhando"/>
+                                        <ComboBoxItem Content="Celebração + Faíscas"/>
+                                        <ComboBoxItem Content="Balançar / Girar Cabeça"/>
+                                        <ComboBoxItem Content="Explosão de Corações"/>
+                                        <ComboBoxItem Content="Dança Musical"/>
+                                        <ComboBoxItem Content="Apenas Som"/>
+                                        <ComboBoxItem Content="Nenhuma"/>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 4.8: MÍDIA & PLAYER GLOBAL DO WINDOWS -->
+                    <StackPanel x:Name="TabMedia" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Controlador Global de Mídia (Música &amp; Vídeo do Windows)" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Card Ao Vivo: Tocando Agora -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <Grid>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock x:Name="MediaNowStatusText" Text="Nenhuma mídia reproduzindo no momento" FontSize="12" Opacity="0.72"/>
+                                        <TextBlock x:Name="MediaNowTitleText" Text="—" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="MediaNowArtistText" Text="Spotify, YouTube, Chrome, Edge, VLC, Media Player..." FontSize="12.5" Opacity="0.8"/>
+                                    </StackPanel>
+                                    <Button Content="🔄 Atualizar" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RefreshMediaStatusBtn_Click"/>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Button Content="⏮ Anterior" Click="SettingsMediaPrevBtn_Click"/>
+                                    <Button x:Name="SettingsMediaPlayPauseBtn" Content="⏯ Reproduzir / Pausar" Style="{ThemeResource AccentButtonStyle}" Click="SettingsMediaPlayPauseBtn_Click"/>
+                                    <Button Content="⏭ Próxima" Click="SettingsMediaNextBtn_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Opções de Exibição na Barra -->
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Exibição do Player na RRZC BAR" FontWeight="SemiBold" FontSize="14.5"/>
+                                <ToggleSwitch x:Name="ShowMediaOnBarSwitch" Header="Ativar controlador de mídia na barra"/>
+                                <ToggleSwitch x:Name="ShowMediaOnlyPlayingSwitch" Header="Exibir na barra SOMENTE quando alguma música/vídeo estiver tocando"/>
+                                <ToggleSwitch x:Name="ShowMediaButtonsSwitch" Header="Mostrar botões Anterior / Pausar / Próxima direto na barra"/>
+                                <ToggleSwitch x:Name="ShowMediaArtistSwitch" Header="Exibir nome do artista / canal junto ao título"/>
+                                <Slider x:Name="MediaMaxTitleWidthSlider" Header="Largura máxima do título na barra (px)" Minimum="90" Maximum="360" StepFrequency="10"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 4.9: ATALHOS GLOBAIS DE TECLADO -->
+                    <StackPanel x:Name="TabHotkeys" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Teclas de Atalho Globais do Windows" FontSize="22" FontWeight="SemiBold"/>
+
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <Grid>
+                                    <ToggleSwitch x:Name="EnableHotkeysSwitch" Header="Ativar teclas de atalho globais (funcionam em qualquer tela)"/>
+                                    <Button Content="Restaurar Padrões" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ResetHotkeysBtn_Click"/>
+                                </Grid>
+                                <TextBlock Text="Clique em qualquer campo de atalho abaixo e pressione a combinação desejada (ex: Alt+Space, Ctrl+Alt+I, Alt+G). Use Backspace/Delete ou o botão Limpar para apagar."
+                                           FontSize="12" Opacity="0.75" TextWrapping="Wrap"/>
+
+                                <Grid ColumnSpacing="10" RowSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="240"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- 1. Pesquisar -->
+                                    <CheckBox x:Name="HkSearchCheck" Grid.Row="0" Grid.Column="0" Content="🔍 Pesquisar (Arquivos / Apps)" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkSearchBox" Grid.Row="0" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="0" Grid.Column="2" Content="Limpar" Tag="Search" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 2. Assistente de IA -->
+                                    <CheckBox x:Name="HkAiCheck" Grid.Row="1" Grid.Column="0" Content="🤖 Assistente de IA" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkAiBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="1" Grid.Column="2" Content="Limpar" Tag="Ai" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 3. Gaveta de Apps -->
+                                    <CheckBox x:Name="HkDrawerCheck" Grid.Row="2" Grid.Column="0" Content="⊞ Gaveta de Aplicativos" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkDrawerBox" Grid.Row="2" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="2" Grid.Column="2" Content="Limpar" Tag="Drawer" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 4. Central de Controle -->
+                                    <CheckBox x:Name="HkControlCheck" Grid.Row="3" Grid.Column="0" Content="🎚️ Central de Controle" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkControlBox" Grid.Row="3" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="3" Grid.Column="2" Content="Limpar" Tag="Control" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 5. Minimizar / Restaurar Robô -->
+                                    <CheckBox x:Name="HkMinimizeCheck" Grid.Row="4" Grid.Column="0" Content="⌃ Minimizar / Restaurar Robô" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkMinimizeBox" Grid.Row="4" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="4" Grid.Column="2" Content="Limpar" Tag="Minimize" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 6. Configurações -->
+                                    <CheckBox x:Name="HkSettingsCheck" Grid.Row="5" Grid.Column="0" Content="⚙️ Configurações RRZC BAR" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkSettingsBox" Grid.Row="5" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="5" Grid.Column="2" Content="Limpar" Tag="Settings" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 7. Mídia Play/Pause -->
+                                    <CheckBox x:Name="HkMediaCheck" Grid.Row="6" Grid.Column="0" Content="🎵 Reproduzir / Pausar Mídia" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkMediaBox" Grid.Row="6" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="6" Grid.Column="2" Content="Limpar" Tag="Media" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 8. Modo Escuro / Claro -->
+                                    <CheckBox x:Name="HkDarkCheck" Grid.Row="7" Grid.Column="0" Content="◑ Alternar Modo Escuro / Claro" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkDarkBox" Grid.Row="7" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="7" Grid.Column="2" Content="Limpar" Tag="Dark" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 9. Microfone -->
+                                    <CheckBox x:Name="HkMicCheck" Grid.Row="8" Grid.Column="0" Content="🎙️ Silenciar / Ativar Microfone" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkMicBox" Grid.Row="8" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="8" Grid.Column="2" Content="Limpar" Tag="Mic" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 10. Captura de Tela -->
+                                    <CheckBox x:Name="HkShotCheck" Grid.Row="9" Grid.Column="0" Content="📷 Captura de Tela" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkShotBox" Grid.Row="9" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="9" Grid.Column="2" Content="Limpar" Tag="Shot" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 11. Área de Transferência -->
+                                    <CheckBox x:Name="HkClipCheck" Grid.Row="10" Grid.Column="0" Content="📋 Área de Transferência" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkClipBox" Grid.Row="10" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="10" Grid.Column="2" Content="Limpar" Tag="Clip" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 12. Timer / Cronômetro -->
+                                    <CheckBox x:Name="HkTimerCheck" Grid.Row="11" Grid.Column="0" Content="⏱️ Timer / Cronômetro" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkTimerBox" Grid.Row="11" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="11" Grid.Column="2" Content="Limpar" Tag="Timer" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 13. Selecionar no Ecrã (Ler / Pesquisar / Adivinhar) -->
+                                    <CheckBox x:Name="HkScreenSelCheck" Grid.Row="12" Grid.Column="0" Content="✂️ Selecionar Ecrã (Ler/Pesquisar/IA)" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkScreenSelBox" Grid.Row="12" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="12" Grid.Column="2" Content="Limpar" Tag="ScreenSel" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 14. Ler Ecrã Inteiro -->
+                                    <CheckBox x:Name="HkReadScreenCheck" Grid.Row="13" Grid.Column="0" Content="🔊 Ler Ecrã Inteiro (Voz Natural)" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkReadScreenBox" Grid.Row="13" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="13" Grid.Column="2" Content="Limpar" Tag="ReadScreen" Click="ClearHotkeyBtn_Click"/>
+
+                                    <!-- 15. Comandos de Voz / Falar com IA -->
+                                    <CheckBox x:Name="HkVoiceCmdCheck" Grid.Row="14" Grid.Column="0" Content="🎙️ Comandos de Voz &amp; IA Falada" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="HkVoiceCmdBox" Grid.Row="14" Grid.Column="1" IsReadOnly="True" PlaceholderText="Pressione as teclas..." PreviewKeyDown="HotkeyBox_PreviewKeyDown"/>
+                                    <Button Grid.Row="14" Grid.Column="2" Content="Limpar" Tag="VoiceCmd" Click="ClearHotkeyBtn_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 5: LETREIRO & TOGGLES -->
+                    <StackPanel x:Name="TabMarquee" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Letreiro (Marquee) &amp; Central de Controle" FontSize="22" FontWeight="SemiBold"/>
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleSwitch x:Name="MarqueeEnabledSwitch" Grid.Column="0" Header="Ativar Letreiro" Toggled="MarqueeEnabledSwitch_Toggled"/>
+                                    <ToggleSwitch x:Name="MarqueeOnlySwitch" Grid.Column="1" Header="Modo Apenas Letreiro"/>
+                                    <ToggleSwitch x:Name="MarqueePausedSwitch" Grid.Column="2" Header="Pausar Rolagem"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="MarqueePlacementCombo" Grid.Column="0" Header="Posição do Letreiro na Barra" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Centro da Barra (Padrão)"/>
+                                        <ComboBoxItem Content="Esquerda (antes da Dock)"/>
+                                        <ComboBoxItem Content="Direita (após os controles)"/>
+                                        <ComboBoxItem Content="Faixa Superior (acima da barra)"/>
+                                        <ComboBoxItem Content="Faixa Inferior (abaixo da barra)"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="MarqueeDirectionCombo" Grid.Column="1" Header="Direção da Rolagem" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="Direita → Esquerda (Padrão)"/>
+                                        <ComboBoxItem Content="Esquerda → Direita"/>
+                                    </ComboBox>
+                                </Grid>
+
+                                <TextBox x:Name="MarqueeMessagesBox"
+                                         Header="Mensagens do Letreiro (uma por linha)"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MinHeight="110"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="150"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="MarqueeFontBox" Grid.Column="0" Header="Fonte do Letreiro" PlaceholderText="Segoe UI Variable Text"/>
+                                    <NumberBox x:Name="MarqueeFontSizeBox" Grid.Column="1" Header="Tamanho (pt)" Minimum="10" Maximum="20" SpinButtonPlacementMode="Inline"/>
+                                    <TextBox x:Name="MarqueeTextColorBox" Grid.Column="2" Header="Cor do Texto (HEX)" PlaceholderText="Padrão do tema"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="180"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="MarqueeBgOpacitySlider" Grid.Column="0" Header="Opacidade da Caixa de Fundo do Letreiro" Minimum="0" Maximum="0.65" StepFrequency="0.05"/>
+                                    <TextBox x:Name="MarqueeSeparatorBox" Grid.Column="1" Header="Separador" PlaceholderText="   ✦   "/>
+                                </Grid>
+
+                                <Slider x:Name="MarqueeSpeedSlider" Header="Velocidade (px/segundo)" Minimum="15" Maximum="220" StepFrequency="5"/>
+                                <ToggleSwitch x:Name="MarqueePauseHoverSwitch" Header="Pausar ao passar o mouse sobre o letreiro"/>
+                                <ToggleSwitch x:Name="MarqueeStatsSwitch" Header="Intercalar CPU / RAM / Bateria automaticamente"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 6: IA & PESQUISA -->
+                    <StackPanel x:Name="TabAiSearch" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Pesquisa Rápida &amp; Assistente de IA via REST API" FontSize="22" FontWeight="SemiBold"/>
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <ComboBox x:Name="AiPresetCombo" Header="Provedor de IA" HorizontalAlignment="Stretch"
+                                          DisplayMemberPath="DisplayName" SelectionChanged="AiPresetCombo_SelectionChanged"/>
+
+                                <TextBox x:Name="AiBaseUrlBox" Header="URL Base do Endpoint REST"/>
+                                <TextBox x:Name="AiModelBox" Header="Modelo (ex: gpt-4o-mini, gemini-2.5-flash, claude-3-5-sonnet-latest, llama3.2)"/>
+                                <PasswordBox x:Name="AiApiKeyBox" Header="API Key (protegida em repouso via Windows DPAPI)"/>
+                                <TextBox x:Name="AiSystemPromptBox" Header="System Prompt" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80"/>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="AiTempSlider" Grid.Column="0" Header="Temperatura" Minimum="0" Maximum="1.5" StepFrequency="0.1"/>
+                                    <NumberBox x:Name="AiMaxTokensBox" Grid.Column="1" Header="Max Tokens" Minimum="64" Maximum="8192" SpinButtonPlacementMode="Inline"/>
+                                </Grid>
+
+                                <TextBox x:Name="WebSearchTemplateBox" Header="Template de Busca Web ({0} = termo)"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 7: VOZ NATURAL, LEITOR DE ECRÃ (OCR) & COMANDOS DE VOZ -->
+                    <StackPanel x:Name="TabVoiceOcr" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Voz Natural, Leitura de Ecrã (OCR) &amp; Comandos de Voz" FontSize="22" FontWeight="SemiBold"/>
+
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Configuração da Voz Natural (Windows OneCore / Neural)" FontWeight="SemiBold" FontSize="14.5"/>
+
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="VoiceSelectCombo" Grid.Column="0" Header="Voz Instalada no Windows" HorizontalAlignment="Stretch"/>
+                                    <Button Grid.Column="1" Content="🔊 Testar Voz" VerticalAlignment="Bottom" Style="{ThemeResource AccentButtonStyle}" Click="TestNaturalVoiceBtn_Click"/>
+                                    <Button Grid.Column="2" Content="⏹ Parar" VerticalAlignment="Bottom" Click="StopNaturalVoiceBtn_Click"/>
+                                </Grid>
+
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="VoiceRateSlider" Grid.Column="0" Header="Velocidade da Fala (x)" Minimum="0.6" Maximum="2.0" StepFrequency="0.05"/>
+                                    <Slider x:Name="VoiceVolumeSlider" Grid.Column="1" Header="Volume da Voz" Minimum="0.1" Maximum="1.0" StepFrequency="0.05"/>
+                                </Grid>
+
+                                <ToggleSwitch x:Name="VoiceSpeakRepliesSwitch" Header="Responder comandos de voz e conversas da IA falando em voz natural"/>
+                                <ToggleSwitch x:Name="VoiceAutoSpeakGuessSwitch" Header="Ler automaticamente o resultado ao usar 'Selecionar para Adivinhar (IA)'"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Guia Rápido de Comandos de Voz &amp; Seleção de Ecrã" FontWeight="SemiBold" FontSize="14.5"/>
+                                <TextBlock Text="• 'Abrir [nome do app]' (ex: Abrir Calculadora, Abrir Spotify, Abrir Terminal) — abre apps fixados e instalados." FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+                                <TextBlock Text="• 'Fechar [nome do app]' (ex: Fechar Bloco de Notas, Fechar Edge) — fecha programas abertos com segurança." FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+                                <TextBlock Text="• 'Ler tela' / 'Selecionar para ler' / 'Selecionar para pesquisar' / 'Selecionar para adivinhar' — OCR + Voz + IA Visual." FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+                                <TextBlock Text="• 'Timer 5 minutos' / 'Parar fala' — controla cronômetro e síntese de voz." FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+                                <TextBlock Text="• Qualquer outra pergunta — envia diretamente para a IA e responde em voz natural!" FontSize="12" Opacity="0.85" TextWrapping="Wrap"/>
+                                <Button Content="⚙️ Abrir Configurações de Fala do Windows (se necessário)" Margin="0,6,0,0" Click="OpenWindowsSpeechSettingsBtn_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ABA 8: SOBRE O DESENVOLVEDOR & LICENÇA MIT -->
+                    <StackPanel x:Name="TabAbout" Spacing="14" Visibility="Collapsed">
+                        <TextBlock Text="Sobre a RRZC BAR" FontSize="22" FontWeight="SemiBold"/>
+
+                        <!-- Card Principal do App e Desenvolvedor -->
+                        <Border CornerRadius="14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="20">
+                            <StackPanel Spacing="12">
+                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <Border Width="48" Height="48" CornerRadius="14" Background="#38A855F7">
+                                        <FontIcon Glyph="&#xE735;" FontSize="24" Foreground="#E9D5FF"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Text="RRZC BAR" FontSize="20" FontWeight="Bold"/>
+                                        <TextBlock Text="Barra de menu em C# / WinUI 3 (.NET 8 + Win2D) para gerenciar tarefas do dia a dia" FontSize="12.5" Opacity="0.78" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}" Opacity="0.6"/>
+
+                                <TextBlock Text="Informações do Desenvolvedor" FontSize="15" FontWeight="SemiBold"/>
+
+                                <Grid ColumnSpacing="12" RowSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="👤 Desenvolvedor:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="Rafael Rodrigo" FontSize="13.5" VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="💬 WhatsApp:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="958861894" FontSize="13.5" VerticalAlignment="Center" IsTextSelectionEnabled="True"/>
+                                    <Button Grid.Row="1" Grid.Column="2" Content="Copiar" Tag="958861894" Click="AboutCopyTextBtn_Click"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="📧 E-mail:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="rafaeldev906@gmail.com" FontSize="13.5" VerticalAlignment="Center" IsTextSelectionEnabled="True"/>
+                                    <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                        <Button Content="Enviar E-mail" Tag="mailto:rafaeldev906@gmail.com" Click="AboutOpenUrlBtn_Click"/>
+                                        <Button Content="Copiar" Tag="rafaeldev906@gmail.com" Click="AboutCopyTextBtn_Click"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="🐙 GitHub:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Row="3" Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Rodrigo40/Ferramentas" FontWeight="SemiBold" FontSize="13.5"/>
+                                        <TextBlock Text="https://github.com/Rodrigo40/Ferramentas" FontSize="11.5" Opacity="0.75" IsTextSelectionEnabled="True"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                        <Button Content="Abrir GitHub" Style="{ThemeResource AccentButtonStyle}" Tag="https://github.com/Rodrigo40/Ferramentas" Click="AboutOpenUrlBtn_Click"/>
+                                        <Button Content="Copiar" Tag="https://github.com/Rodrigo40/Ferramentas" Click="AboutCopyTextBtn_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Licença MIT -->
+                        <Border CornerRadius="14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="📄 Licença MIT (Copyright © 2026 Rafael Rodrigo)" FontSize="14.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the MIT License terms."
+                                           FontSize="11.5"
+                                           Opacity="0.78"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </NavigationView>
+
+        <!-- Barra Inferior de Ações -->
+        <Border Grid.Row="1" Padding="18,12" Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <TextBlock x:Name="StatusBannerText" VerticalAlignment="Center" Opacity="0.8" FontSize="12.5"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                    <Button Content="Restaurar Padrões" Click="ResetBtn_Click"/>
+                    <Button Content="Aplicar &amp; Salvar" Style="{ThemeResource AccentButtonStyle}" Click="SaveBtn_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
+

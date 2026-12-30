@@ -1,0 +1,406 @@
+<Window
+    x:Class="AuraBar.WinUI.Views.MainBarWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AuraBar.WinUI.Views.Controls"
+    Title="RRZC BAR">
+
+    <Grid x:Name="RootGrid"
+          Background="Transparent"
+          AllowDrop="True"
+          DragOver="RootGrid_DragOver"
+          Drop="RootGrid_Drop"
+          PointerEntered="RootGrid_PointerEntered"
+          PointerMoved="RootGrid_PointerMoved"
+          PointerExited="RootGrid_PointerExited"
+          RightTapped="RootGrid_RightTapped">
+
+        <!-- Camada 1: Superfície Liquid Glass / Velvet Pill / Acrylic -->
+        <Border x:Name="GlassSurface"
+                Margin="3"
+                CornerRadius="20"
+                Background="{ThemeResource AuraSurfaceBrush}"
+                PointerPressed="GlassSurface_PointerPressed"
+                PointerMoved="DragHandle_PointerMoved"
+                PointerReleased="DragHandle_PointerReleased"
+                PointerCaptureLost="DragHandle_PointerCaptureLost">
+            <Grid>
+                <!-- Reflexo especular superior -->
+                <Border x:Name="SpecularSheen"
+                        CornerRadius="20,20,6,6"
+                        VerticalAlignment="Top"
+                        Height="22"
+                        Margin="2,2,2,0"
+                        Background="{ThemeResource AuraSpecularSheenBrush}"
+                        IsHitTestVisible="False"/>
+
+                <!-- Conteúdo modular e 100% reordenável da barra com rolagem segura -->
+                <ScrollViewer x:Name="BarScrollViewer"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled"
+                              HorizontalScrollMode="Enabled"
+                              VerticalScrollMode="Disabled"
+                              ZoomMode="Disabled"
+                              SizeChanged="BarScrollViewer_SizeChanged"
+                              PointerWheelChanged="BarScrollViewer_PointerWheelChanged">
+                    <Grid x:Name="ContentLayoutGrid" Margin="12,0,12,0" SizeChanged="ContentLayoutGrid_SizeChanged">
+
+                        <!-- MÓDULO 0: Gaveta Retrátil Inline (< / >) + Ações da Esquerda (igual às imagens 2 e 3) -->
+                        <StackPanel x:Name="LeftActionsModule"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Spacing="8">
+                            <!-- Seta < / > que expande e recolhe os apps coloridos inline na esquerda da barra -->
+                            <Button x:Name="InlineTrayToggleBtn"
+                                    Width="28"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="14"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ToolTipService.ToolTip="Expandir / recolher apps na barra"
+                                    Click="InlineTrayToggleBtn_Click">
+                                <FontIcon x:Name="InlineTrayToggleIcon" Glyph="&#xE76B;" FontSize="12"/>
+                            </Button>
+
+                            <!-- Bandeja expansível inline com os apps coloridos (visível ao clicar em <) -->
+                            <ScrollViewer x:Name="InlineTrayScroller"
+                                          Visibility="Collapsed"
+                                          MaxWidth="340"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          HorizontalScrollMode="Enabled"
+                                          VerticalScrollMode="Disabled"
+                                          PointerWheelChanged="InlineTrayScroller_PointerWheelChanged">
+                                <StackPanel x:Name="InlineTrayAppsPanel"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Spacing="8"/>
+                            </ScrollViewer>
+
+                            <!-- Ações da esquerda (Central, Volume %, Bateria %, Notificações, Música) -->
+                            <StackPanel x:Name="LeftQuickActionsHost"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Spacing="10"/>
+                        </StackPanel>
+
+                        <!-- MÓDULO 1: Alça de arraste -->
+                        <Border x:Name="DragHandle"
+                                Width="22"
+                                Height="32"
+                                CornerRadius="8"
+                                Background="#20FFFFFF"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ToolTipService.ToolTip="Arraste aqui para mover a barra (ou segure Alt em qualquer ponto)"
+                                PointerPressed="DragHandle_PointerPressed"
+                                PointerMoved="DragHandle_PointerMoved"
+                                PointerReleased="DragHandle_PointerReleased"
+                                PointerCaptureLost="DragHandle_PointerCaptureLost">
+                            <FontIcon x:Name="DragGripIcon"
+                                      Glyph="&#xE76F;"
+                                      FontSize="12"
+                                      Foreground="{ThemeResource AuraMutedBrush}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+
+                        <!-- MÓDULO 2: Botão Menu RRZC BAR -->
+                        <Button x:Name="BrandButton"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                CornerRadius="10"
+                                Background="#24FFFFFF"
+                                BorderThickness="0"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ToolTipService.ToolTip="RRZC BAR • Clique para menu rápido"
+                                Click="BrandButton_Click">
+                            <FontIcon x:Name="BrandIcon" Glyph="&#xE735;" FontSize="14" Foreground="{ThemeResource AuraAccentBrush}"/>
+                        </Button>
+
+                        <!-- MÓDULO 3: Botão Gaveta de Aplicativos (4 quadrados) -->
+                        <Button x:Name="AppDrawerBtn"
+                                Width="32"
+                                Height="32"
+                                Padding="0"
+                                CornerRadius="9"
+                                Background="#24FFFFFF"
+                                BorderThickness="0"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ToolTipService.ToolTip="Gaveta de Aplicativos • Ver todos, fixar ou ocultar na barra"
+                                Click="AppDrawerBtn_Click">
+                            <FontIcon x:Name="AppDrawerIcon" Glyph="&#xE71D;" FontSize="14" Foreground="{ThemeResource AuraAccentBrush}"/>
+                        </Button>
+
+                        <!-- MÓDULO 4: Dock de Aplicativos Fixados com Setas & Overflow -->
+                        <StackPanel x:Name="DockModule"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Spacing="4">
+                            <Button x:Name="DockScrollLeftBtn"
+                                    Width="22"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Rolar aplicativos para a esquerda"
+                                    Click="DockScrollLeftBtn_Click">
+                                <FontIcon x:Name="DockScrollLeftIcon" Glyph="&#xE76B;" FontSize="11"/>
+                            </Button>
+
+                            <ScrollViewer x:Name="DockScrollViewer"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          HorizontalScrollMode="Enabled"
+                                          VerticalScrollMode="Disabled"
+                                          ZoomMode="Disabled"
+                                          VerticalAlignment="Stretch"
+                                          PointerWheelChanged="DockScrollViewer_PointerWheelChanged"
+                                          ViewChanged="DockScrollViewer_ViewChanged">
+                                <StackPanel x:Name="DockPanelHost"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Padding="4,4"
+                                            Spacing="4"
+                                            Background="Transparent"
+                                            PointerMoved="DockPanelHost_PointerMoved"
+                                            PointerExited="DockPanelHost_PointerExited"
+                                            PointerCanceled="DockPanelHost_PointerExited"/>
+                            </ScrollViewer>
+
+                            <Button x:Name="DockScrollRightBtn"
+                                    Width="22"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Rolar aplicativos para a direita"
+                                    Click="DockScrollRightBtn_Click">
+                                <FontIcon x:Name="DockScrollRightIcon" Glyph="&#xE76C;" FontSize="11"/>
+                            </Button>
+
+                            <Button x:Name="DockOverflowBtn"
+                                    Width="26"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="#2638BDF8"
+                                    BorderThickness="0"
+                                    Visibility="Collapsed"
+                                    ToolTipService.ToolTip="Mostrar todos os aplicativos"
+                                    Click="DockOverflowBtn_Click">
+                                <FontIcon x:Name="DockOverflowIcon" Glyph="&#xE70D;" FontSize="11.5" Foreground="{ThemeResource AuraAccentBrush}"/>
+                            </Button>
+
+                            <Button x:Name="AddAppButton"
+                                    Width="28"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="#1CFFFFFF"
+                                    BorderThickness="0"
+                                    ToolTipService.ToolTip="Adicionar ou remover apps instalados na RRZC BAR"
+                                    Click="AddAppButton_Click">
+                                <FontIcon x:Name="AddAppIcon" Glyph="&#xE710;" FontSize="12" Foreground="{ThemeResource AuraMutedBrush}"/>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- MÓDULO 4.5: Player Global de Mídia (só aparece quando música/vídeo estiver tocando!) -->
+                        <Border x:Name="MediaPillModule"
+                                CornerRadius="10"
+                                Background="#24FFFFFF"
+                                Padding="8,3"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                <FontIcon x:Name="MediaNoteIcon" Glyph="&#xE8D6;" FontSize="13" Foreground="{ThemeResource AuraAccentBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="MediaTitleText"
+                                           Text=""
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           MaxWidth="190"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel x:Name="MediaButtonsPanel" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <Button x:Name="MediaPrevBtn" Width="24" Height="24" Padding="0" CornerRadius="6"
+                                            Background="Transparent" BorderThickness="0"
+                                            ToolTipService.ToolTip="Faixa anterior"
+                                            Click="MediaPrevBtn_Click">
+                                        <FontIcon x:Name="MediaPrevIcon" Glyph="&#xE892;" FontSize="11"/>
+                                    </Button>
+                                    <Button x:Name="MediaPlayPauseBtn" Width="26" Height="24" Padding="0" CornerRadius="6"
+                                            Background="Transparent" BorderThickness="0"
+                                            ToolTipService.ToolTip="Pausar / Reproduzir"
+                                            Click="MediaPlayPauseBtn_Click">
+                                        <FontIcon x:Name="MediaPlayPauseIcon" Glyph="&#xE769;" FontSize="11.5"/>
+                                    </Button>
+                                    <Button x:Name="MediaNextBtn" Width="24" Height="24" Padding="0" CornerRadius="6"
+                                            Background="Transparent" BorderThickness="0"
+                                            ToolTipService.ToolTip="Próxima faixa"
+                                            Click="MediaNextBtn_Click">
+                                        <FontIcon x:Name="MediaNextIcon" Glyph="&#xE893;" FontSize="11"/>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- MÓDULO 5: Letreiro (Marquee) -->
+                        <controls:MarqueeControl
+                            x:Name="MarqueeTicker"
+                            Margin="8,0,8,0"
+                            VerticalAlignment="Center"/>
+
+                        <!-- MÓDULO 5.5: Botão Energia Central (igual à imagem) -->
+                        <Button x:Name="PowerModuleBtn"
+                                Width="30"
+                                Height="30"
+                                Padding="0"
+                                CornerRadius="8"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ToolTipService.ToolTip="Energia (Bloquear / Suspender / Reiniciar / Desligar)"
+                                Click="PowerModuleBtn_Click">
+                            <FontIcon x:Name="PowerModuleIcon" Glyph="&#xE7E8;" FontSize="15" Foreground="{ThemeResource AuraAccentBrush}"/>
+                        </Button>
+
+                        <!-- MÓDULO 6: Ícones de Ações Rápidas (dinâmicos & reordenáveis igual à imagem 2) -->
+                        <StackPanel x:Name="QuickActionsModule"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Spacing="6"/>
+
+                        <!-- MÓDULO 7: Pesquisa Rápida -->
+                        <Button x:Name="SearchPillBtn"
+                                Height="30"
+                                Padding="9,0"
+                                CornerRadius="10"
+                                Background="#24FFFFFF"
+                                BorderThickness="0"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ToolTipService.ToolTip="Pesquisa Rápida (Apps, Arquivos, Músicas, Configurações)"
+                                Click="SearchPillBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon x:Name="SearchIcon" Glyph="&#xE721;" FontSize="12.5"/>
+                                <TextBlock x:Name="SearchLabel" Text="Buscar" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- MÓDULO 8: Assistente de IA -->
+                        <Button x:Name="AiPillBtn"
+                                Height="30"
+                                Padding="9,0"
+                                CornerRadius="10"
+                                Background="#32A855F7"
+                                BorderBrush="#66C084FC"
+                                BorderThickness="1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                ToolTipService.ToolTip="Assistente de IA Integrado (REST API)"
+                                Click="AiPillBtn_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <FontIcon x:Name="AiIcon" Glyph="&#xE99A;" FontSize="12.5" Foreground="{ThemeResource AuraAccentSecondaryBrush}"/>
+                                <TextBlock x:Name="AiLabel" Text="IA" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- MÓDULO 9: Telemetria CPU / RAM (com ícones de chip + % empilhado igual à imagem) -->
+                        <Border x:Name="StatsBadge"
+                                CornerRadius="10"
+                                Background="Transparent"
+                                Padding="4,1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <StackPanel HorizontalAlignment="Center" Spacing="0">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" Opacity="0.72">
+                                        <FontIcon Glyph="&#xE950;" FontSize="9"/>
+                                        <TextBlock Text="CPU" FontSize="9" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="CpuValText" Text="--%" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel HorizontalAlignment="Center" Spacing="0">
+                                    <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" Opacity="0.72">
+                                        <FontIcon Glyph="&#xE964;" FontSize="9"/>
+                                        <TextBlock Text="RAM" FontSize="9" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="RamValText" Text="--%" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- MÓDULO 10: Data & Relógio -->
+                        <TextBlock x:Name="ClockTextBlock"
+                                   Text="00:00"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource AuraForegroundBrush}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Margin="4,0,4,0"/>
+
+                        <!-- MÓDULO 11: Controles da Barra (Cadeado, Minimizar p/ Robô, Configurações) -->
+                        <StackPanel x:Name="ControlsModule"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    Spacing="4">
+                            <Button x:Name="LockPositionBtn"
+                                    Width="28"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="#1CFFFFFF"
+                                    BorderThickness="0"
+                                    ToolTipService.ToolTip="Travar / Destravar arraste da barra"
+                                    Click="LockPositionBtn_Click">
+                                <FontIcon x:Name="LockIcon" Glyph="&#xE785;" FontSize="12"/>
+                            </Button>
+
+                            <Button x:Name="MinimizeBtn"
+                                    Width="28"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="#1CFFFFFF"
+                                    BorderThickness="0"
+                                    ToolTipService.ToolTip="Minimizar RRZC BAR para o Robô Vivo"
+                                    Click="MinimizeBtn_Click">
+                                <FontIcon x:Name="MinimizeIcon" Glyph="&#xE70E;" FontSize="12"/>
+                            </Button>
+
+                            <Button x:Name="SettingsBtn"
+                                    Width="28"
+                                    Height="28"
+                                    Padding="0"
+                                    CornerRadius="8"
+                                    Background="#22FFFFFF"
+                                    BorderThickness="0"
+                                    ToolTipService.ToolTip="Configurações, Layout, Ícones, Robô &amp; Bordas"
+                                    Click="SettingsBtn_Click">
+                                <FontIcon x:Name="SettingsIcon" Glyph="&#xE713;" FontSize="12.5"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Camada 2: Borda Neon Animada Win2D sobreposta sem interceptar cliques -->
+        <controls:NeonBorderControl x:Name="NeonBorder"/>
+    </Grid>
+</Window>

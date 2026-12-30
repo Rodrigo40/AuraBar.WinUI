@@ -1,0 +1,94 @@
+<Window
+    x:Class="AuraBar.WinUI.Views.UsbNotificationWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AuraBar.WinUI.Views.Controls"
+    Title="Notificação USB — RRZC BAR">
+
+    <Grid x:Name="RootGrid"
+          Background="Transparent"
+          PointerEntered="RootGrid_PointerEntered"
+          PointerExited="RootGrid_PointerExited">
+        <Border x:Name="SurfaceBorder"
+                Margin="3"
+                CornerRadius="20"
+                Background="{ThemeResource AuraSurfaceBrush}"
+                Padding="14,10">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Ícone de Status USB -->
+                <Border x:Name="IconBadge"
+                        Grid.Column="0"
+                        Width="40"
+                        Height="40"
+                        CornerRadius="20"
+                        Background="#3022C55E"
+                        VerticalAlignment="Center">
+                    <FontIcon x:Name="StatusIcon"
+                              Glyph="&#xE88E;"
+                              FontSize="18"
+                              Foreground="#4ADE80"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- Texto da Notificação -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock x:Name="HeaderText"
+                               Text="USB Conectado"
+                               FontSize="11.5"
+                               FontWeight="Bold"
+                               Foreground="#4ADE80"/>
+                    <TextBlock x:Name="DeviceNameText"
+                               Text="Dispositivo USB"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="SubtitleText"
+                               Text="Pronto para uso"
+                               FontSize="11"
+                               Opacity="0.72"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Ações -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button x:Name="OpenDriveBtn"
+                            Content="📂 Abrir"
+                            Visibility="Collapsed"
+                            Height="30"
+                            Padding="10,0"
+                            CornerRadius="10"
+                            FontSize="11.5"
+                            FontWeight="SemiBold"
+                            Background="#3822C55E"
+                            BorderThickness="0"
+                            Click="OpenDriveBtn_Click"/>
+                    <Button Width="26"
+                            Height="26"
+                            Padding="0"
+                            CornerRadius="13"
+                            Background="#20FFFFFF"
+                            BorderThickness="0"
+                            ToolTipService.ToolTip="Dispensar"
+                            Click="CloseBtn_Click">
+                        <FontIcon Glyph="&#xE711;" FontSize="10"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <controls:NeonBorderControl x:Name="ToastNeon"
+                                    CornerRadiusValue="20"
+                                    BorderThicknessValue="1.6"
+                                    BorderStyle="PillGlassRim"
+                                    AnimationMode="Breathing"
+                                    GlowIntensity="0.75"/>
+    </Grid>
+</Window>
+
